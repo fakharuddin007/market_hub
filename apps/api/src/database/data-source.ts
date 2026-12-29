@@ -1,0 +1,16 @@
+import { resolve } from 'node:path';
+import { DataSource } from 'typeorm';
+import { Role } from '../roles/role.entity';
+import { User } from '../users/user.entity';
+process.loadEnvFile(resolve(__dirname, '../../../../.env'));
+
+export default new DataSource({
+  type: 'postgres',
+  host: '127.0.0.1',
+  port: 5433,
+  username: 'markethub',
+  password: process.env.POSTGRES_PASSWORD,
+  database: 'markethub',
+  entities: [User, Role],
+  migrations: [__dirname.replace(/\\/g, '/') + '/migrations/*{.ts,.js}'],
+});
