@@ -1,9 +1,26 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
 @Module({
-  imports: [],
+  imports: [
+    ConfigModule.forRoot({ envFilePath: '../../.env', isGlobal: true }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        type: 'postgres',
+        host: '127.0.0.1',
+        port: 5433,
+        username: 'markethub',
+        password: config.getOrThrow<string>('POSTGRES_PASSWORD'),
+        database: 'markethub',
+        autoLoadEntities: true,
+        synchronize: false, // never let the app change tables by itself
+      }),
+    }),
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
