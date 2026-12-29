@@ -3,9 +3,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
+    AuthModule,
     ConfigModule.forRoot({ envFilePath: '../../.env', isGlobal: true }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
@@ -17,7 +19,7 @@ import { AppService } from './app.service';
         password: config.getOrThrow<string>('POSTGRES_PASSWORD'),
         database: 'markethub',
         autoLoadEntities: true,
-        synchronize: false, // never let the app change tables by itself
+        synchronize: false,
       }),
     }),
   ],
