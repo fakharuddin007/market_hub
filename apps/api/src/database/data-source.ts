@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { DataSource } from 'typeorm';
 import { Role } from '../roles/role.entity';
 import { User } from '../users/user.entity';
+import { Vendor } from '../vendors/vendor.entity';
 process.loadEnvFile(resolve(__dirname, '../../../../.env'));
 
 export default new DataSource({
@@ -11,6 +12,6 @@ export default new DataSource({
   username: 'markethub',
   password: process.env.POSTGRES_PASSWORD,
   database: 'markethub',
-  entities: [User, Role],
+  entities: [User, Role, Vendor],
   migrations: [__dirname.replace(/\\/g, '/') + '/migrations/*{.ts,.js}'],
 });
