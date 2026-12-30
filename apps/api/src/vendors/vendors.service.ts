@@ -1,5 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, QueryFailedError } from 'typeorm';
+import { AuditEvent } from '../audit/audit-event.entity';
 import { Role } from '../roles/role.entity';
 import { User } from '../users/user.entity';
 import { ApplyVendorDto } from './dto/apply-vendor.dto';
@@ -31,7 +32,7 @@ export class VendorsService {
   }
 
   // A transaction: both changes succeed together, or neither does
-  approve(vendorId: string) {
+  approve(vendorId: string,adminId: string) {
     return this.dataSource.transaction(async (manager) => {
       const result = await manager.update(
         Vendor,
@@ -48,6 +49,12 @@ export class VendorsService {
       });
       const role = await manager.findOneByOrFail(Role, { code: 'VENDOR' });
       await manager.createQueryBuilder().relation(User, 'roles').of(vendor.owner.id).add(role.id);
+            await manager.insert(AuditEvent, {
+        actorId: adminId,
+        action: 'VENDOR_APPROVED',
+        objectType: 'vendor',
+        objectId: vendor.id,
+      });
 
       return { id: vendor.id, status: vendor.status };
     });

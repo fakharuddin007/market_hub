@@ -26,7 +26,7 @@ export class VendorsController {
   @Post(':id/approve')
   @HttpCode(200)
   @Roles('ADMIN')
-  approve(@Param('id', ParseUUIDPipe) id: string) {
-    return this.vendors.approve(id);
+  approve(@Param('id', ParseUUIDPipe) id: string, @Req() request: { user: { sub: string } }) {
+    return this.vendors.approve(id, request.user.sub);
   }
 }
