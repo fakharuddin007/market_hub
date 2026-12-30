@@ -1,6 +1,8 @@
 import { resolve } from 'node:path';
 import { DataSource } from 'typeorm';
 import { AuditEvent } from '../audit/audit-event.entity';
+import { Category } from '../listings/category.entity';
+import { Listing } from '../listings/listing.entity';
 import { Role } from '../roles/role.entity';
 import { User } from '../users/user.entity';
 import { Vendor } from '../vendors/vendor.entity';
@@ -13,6 +15,6 @@ export default new DataSource({
   username: 'markethub',
   password: process.env.POSTGRES_PASSWORD,
   database: 'markethub',
-  entities: [User, Role, Vendor, AuditEvent],
+  entities: [User, Role, Vendor, AuditEvent, Category, Listing],
   migrations: [__dirname.replace(/\\/g, '/') + '/migrations/*{.ts,.js}'],
 });
