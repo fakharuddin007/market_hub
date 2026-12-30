@@ -1,9 +1,11 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { hash } from 'bcryptjs';
+import { compare, hash } from 'bcryptjs';
 import { QueryFailedError, Repository } from 'typeorm';
 import { Role } from '../roles/role.entity';
 import { User } from '../users/user.entity';
+import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 
 @Injectable()
@@ -11,6 +13,7 @@ export class AuthService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
     @InjectRepository(Role) private readonly roles: Repository<Role>,
+                             private readonly jwt: JwtService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -44,5 +47,20 @@ export class AuthService {
       email: user.email,
       roles: [customer.code],
     };
+  }
+    async login(dto: LoginDto) {
+    const user = await this.users.findOne({
+      where: { email: dto.email },
+      select: { id: true, passwordHash: true, isActive: true },
+      relations: { roles: true },
+    });
+
+    // One message for every failure, so attackers can't tell which part was wrong
+    if (!user || !user.isActive || !(await compare(dto.password, user.passwordHash))) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const payload = { sub: user.id, roles: user.roles.map((r) => r.code) };
+    return { accessToken: await this.jwt.signAsync(payload) };
   }
 }

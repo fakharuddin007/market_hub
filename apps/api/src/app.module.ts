@@ -1,13 +1,14 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AdminModule } from './admin/admin.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
-
 @Module({
   imports: [
     AuthModule,
+    AdminModule,
     ConfigModule.forRoot({ envFilePath: '../../.env', isGlobal: true }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
