@@ -51,9 +51,18 @@ export class ListingsService {
     // Search by id AND vendor, so another vendor's listing is "not found"
     const listing = await listings.findOneBy({ id: listingId, vendor: { id: vendor.id } });
     if (!listing) throw new NotFoundException('Listing not found');
-    if (listing.status !== ListingStatus.DRAFT) {
-      throw new BadRequestException('Only draft listings can be edited');
+    const editable = [ListingStatus.DRAFT, ListingStatus.REJECTED, ListingStatus.PUBLISHED];
+    if (!editable.includes(listing.status)) {
+      throw new BadRequestException(`A ${listing.status} listing cannot be edited`);
     }
+    // A changed published listing must be reviewed again
+if (listing.status === ListingStatus.PUBLISHED) {
+  listing.status = ListingStatus.PENDING_REVIEW;
+} else if (listing.status === ListingStatus.REJECTED) {
+  listing.status = ListingStatus.DRAFT;
+}
+    // A corrected rejected listing becomes a draft, ready to resubmit
+   
 
     if (dto.title !== undefined) listing.title = dto.title;
     if (dto.priceMinor !== undefined) listing.priceMinor = dto.priceMinor;
