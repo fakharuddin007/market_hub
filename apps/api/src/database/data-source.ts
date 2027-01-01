@@ -4,6 +4,8 @@ import { AuditEvent } from '../audit/audit-event.entity';
 import { Category } from '../listings/category.entity';
 import { ListingImage } from '../listings/listing-image.entity';
 import { Listing } from '../listings/listing.entity';
+import { OrderItem } from '../orders/order-item.entity';
+import { Order } from '../orders/order.entity';
 import { Role } from '../roles/role.entity';
 import { User } from '../users/user.entity';
 import { Vendor } from '../vendors/vendor.entity';
@@ -16,6 +18,6 @@ export default new DataSource({
   username: 'markethub',
   password: process.env.POSTGRES_PASSWORD,
   database: 'markethub',
-  entities: [User, Role, Vendor, AuditEvent, Category, Listing, ListingImage],
+  entities: [User, Role, Vendor, AuditEvent, Category, Listing, ListingImage, Order, OrderItem],
   migrations: [__dirname.replace(/\\/g, '/') + '/migrations/*{.ts,.js}'],
 });

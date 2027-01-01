@@ -6,14 +6,15 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { ListingsModule } from './listings/listings.module';
+import { OrdersModule } from './orders/orders.module';
 import { VendorsModule } from './vendors/vendors.module';
-
 @Module({
   imports: [
     AuthModule,
     AdminModule,
     VendorsModule,
     ListingsModule,
+    OrdersModule,
     ConfigModule.forRoot({ envFilePath: '../../.env', isGlobal: true }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
