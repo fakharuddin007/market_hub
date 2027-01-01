@@ -1,7 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, ILike } from 'typeorm';
 import { AuditEvent } from '../audit/audit-event.entity';
 import { Vendor, VendorStatus } from '../vendors/vendor.entity';
+import { Category } from './category.entity';
+import { CatalogQueryDto } from './dto/catalog-query.dto';
 import { Listing, ListingStatus } from './listing.entity';
 
 @Injectable()
@@ -50,12 +52,33 @@ export class ModerationService {
   }
 
   // Public: only published listings, and only safe fields
-  listPublished() {
-    return this.dataSource.getRepository(Listing).find({
-      where: { status: ListingStatus.PUBLISHED },
-      select: { id: true, title: true, description: true, priceMinor: true, currency: true, createdAt: true },
+  // Public: only published listings, and only safe fields
+  async listPublished({ q, category, page, limit }: CatalogQueryDto) {
+    const base = {
+      status: ListingStatus.PUBLISHED,
+      ...(category ? { category: { slug: category } } : {}),
+    };
+    // % and _ are wildcards in SQL, so treat what the user typed as plain text
+    const text = q ? ILike(`%${q.replace(/[\\%_]/g, '\\$&')}%`) : undefined;
+
+    const [items, total] = await this.dataSource.getRepository(Listing).findAndCount({
+      // A list of conditions means OR: title matches, or description matches
+      where: text ? [{ ...base, title: text }, { ...base, description: text }] : base,
+            select: {
+        id: true, title: true, description: true, priceMinor: true, currency: true, createdAt: true,
+        images: { id: true },
+      },
+      relations: { images: true },
+      relationLoadStrategy: 'query', // stops 2 photos counting a product twice
       order: { createdAt: 'DESC', id: 'ASC' },
-      take: 20,
+      skip: (page - 1) * limit,
+      take: limit,
     });
+
+    return { items, total, page, limit };
+  }
+
+  listCategories() {
+    return this.dataSource.getRepository(Category).find({ order: { name: 'ASC' } });
   }
 }

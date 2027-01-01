@@ -1,7 +1,7 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { Vendor } from '../vendors/vendor.entity';
 import { Category } from './category.entity';
-
+import { ListingImage } from './listing-image.entity';
 export enum ListingStatus {
   DRAFT = 'DRAFT',
   PENDING_REVIEW = 'PENDING_REVIEW',
@@ -22,7 +22,8 @@ export class Listing {
   @ManyToOne(() => Category, { nullable: false })
   @JoinColumn({ name: 'category_id' })
   category: Category;
-
+  @OneToMany(() => ListingImage, (image) => image.listing) // one product, many photos
+  images: ListingImage[];
   @Column({ length: 150 })
   title: string;
 

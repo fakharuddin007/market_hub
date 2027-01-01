@@ -1,19 +1,24 @@
-import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
+import { CatalogQueryDto } from './dto/catalog-query.dto';
 import { ListingStatus } from './listing.entity';
 import { ModerationService } from './moderation.service';
-
 type AuthRequest = { user: { sub: string } };
 
 @Controller()
 export class ModerationController {
   constructor(private readonly moderation: ModerationService) {}
 
-  @Get('catalog') // no guard: this is public
-  catalog() {
-    return this.moderation.listPublished();
+  @Get('catalog')
+  catalog(@Query() query: CatalogQueryDto) {
+    return this.moderation.listPublished(query);
+  }
+
+  @Get('catalog/categories')
+  categories() {
+    return this.moderation.listCategories();
   }
 
   @Post('listings/:id/submit')
