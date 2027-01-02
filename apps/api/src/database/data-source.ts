@@ -7,9 +7,11 @@ import { ListingImage } from '../listings/listing-image.entity';
 import { Listing } from '../listings/listing.entity';
 import { OrderItem } from '../orders/order-item.entity';
 import { Order } from '../orders/order.entity';
+import { Payment } from '../payments/payment.entity';
 import { Role } from '../roles/role.entity';
 import { User } from '../users/user.entity';
 import { Vendor } from '../vendors/vendor.entity';
+
 process.loadEnvFile(resolve(__dirname, '../../../../.env'));
 
 export default new DataSource({
@@ -19,6 +21,6 @@ export default new DataSource({
   username: 'markethub',
   password: process.env.POSTGRES_PASSWORD,
   database: 'markethub',
-  entities: [User, Role, Vendor, AuditEvent, Category, Listing, ListingImage, Order, OrderItem, CommissionRule],
+  entities: [User, Role, Vendor, AuditEvent, Category, Listing, ListingImage, Order, OrderItem, CommissionRule, Payment],
   migrations: [__dirname.replace(/\\/g, '/') + '/migrations/*{.ts,.js}'],
 });
