@@ -4,10 +4,9 @@ import { AuditEvent } from '../audit/audit-event.entity';
 import { Listing } from '../listings/listing.entity';
 import { Vendor, VendorStatus } from '../vendors/vendor.entity';
 import { OrderItem } from './order-item.entity';
+import { orderStatus, STEPS } from './order-status';
 import { Order } from './order.entity';
 
-// A line can only move to the very next step
-const STEPS = ['PENDING', 'CONFIRMED', 'PROCESSING', 'FULFILLED'];
 
 @Injectable()
 export class FulfilmentService {
@@ -66,8 +65,7 @@ export class FulfilmentService {
 
       // The order is only as far along as its slowest line
       const lines = await manager.findBy(OrderItem, { order: { id: found.order.id } });
-      const slowest = Math.min(...lines.map((l) => STEPS.indexOf(l.status)));
-      await manager.update(Order, found.order.id, { status: STEPS[slowest] });
+       await manager.update(Order, found.order.id, { status: orderStatus(lines) });
 
       await manager.insert(AuditEvent, { actorId: userId, action: `ORDER_ITEM_${status}`, objectType: 'order_item', objectId: item.id });
       return { itemId: item.id, status };

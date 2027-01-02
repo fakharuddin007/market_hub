@@ -19,4 +19,15 @@ describe('calculateBalances', () => {
       withdrawnMinor: 126000,
     });
   });
+    it('owes nothing for a refunded sale', () => {
+    const refund = { ...sale('REFUNDED'), amountMinor: 126000 };
+    expect(calculateBalances([sale('REFUNDED'), refund]).availableMinor).toBe(0);
+  });
+
+  it('goes negative when refunded after a payout', () => {
+    const refund = { ...sale('REFUNDED'), amountMinor: 126000 };
+    const payout = { amountMinor: 126000, payoutId: 'p1', orderItem: null };
+    const result = calculateBalances([sale('REFUNDED'), refund, payout]);
+    expect(result.availableMinor).toBe(-126000);
+  });
 });

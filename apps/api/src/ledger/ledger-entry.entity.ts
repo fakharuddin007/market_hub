@@ -3,7 +3,7 @@ import { OrderItem } from '../orders/order-item.entity';
 
 // Rows are only ever added
 @Entity('ledger_entries')
-@Unique(['orderItem', 'account'])
+@Unique(['orderItem', 'account', 'kind'])
 export class LedgerEntry {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -29,4 +29,7 @@ export class LedgerEntry {
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
+    // SALE, REFUND or PAYOUT
+  @Column({ length: 10, default: 'SALE' })
+  kind: string;
 }

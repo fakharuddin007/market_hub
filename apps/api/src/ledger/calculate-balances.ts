@@ -13,7 +13,11 @@ export function calculateBalances(entries: VendorEntry[]) {
     if (entry.payoutId) {
       withdrawnMinor += entry.amountMinor;
       availableMinor -= entry.amountMinor;
-    } else if (entry.orderItem?.status === 'FULFILLED') {
+    }   else if (
+      // A refunded line's sale and refund rows cancel each other out here
+      entry.orderItem?.status === 'FULFILLED' ||
+      entry.orderItem?.status === 'REFUNDED'
+    )  {
       availableMinor -= entry.amountMinor;
     } else {
       pendingMinor -= entry.amountMinor;
