@@ -2,6 +2,8 @@ import { resolve } from 'node:path';
 import { DataSource } from 'typeorm';
 import { AuditEvent } from '../audit/audit-event.entity';
 import { CommissionRule } from '../commission/commission-rule.entity';
+import { LedgerEntry } from '../ledger/ledger-entry.entity';
+import { Payout } from '../ledger/payout.entity';
 import { Category } from '../listings/category.entity';
 import { ListingImage } from '../listings/listing-image.entity';
 import { Listing } from '../listings/listing.entity';
@@ -21,6 +23,6 @@ export default new DataSource({
   username: 'markethub',
   password: process.env.POSTGRES_PASSWORD,
   database: 'markethub',
-  entities: [User, Role, Vendor, AuditEvent, Category, Listing, ListingImage, Order, OrderItem, CommissionRule, Payment],
+  entities: [User, Role, Vendor, AuditEvent, Category, Listing, ListingImage, Order, OrderItem, CommissionRule, Payment, LedgerEntry, Payout],
   migrations: [__dirname.replace(/\\/g, '/') + '/migrations/*{.ts,.js}'],
 });

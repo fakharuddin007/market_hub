@@ -5,6 +5,7 @@ import { AdminModule } from './admin/admin.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { LedgerModule } from './ledger/ledger.module';
 import { ListingsModule } from './listings/listings.module';
 import { OrdersModule } from './orders/orders.module';
 import { PaymentsModule } from './payments/payments.module';
@@ -17,6 +18,7 @@ import { VendorsModule } from './vendors/vendors.module';
     ListingsModule,
     OrdersModule,
     PaymentsModule,
+    LedgerModule,
     ConfigModule.forRoot({ envFilePath: '../../.env', isGlobal: true }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
