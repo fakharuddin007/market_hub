@@ -1,7 +1,8 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Check, Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Order } from './order.entity';
 
 @Entity('order_items')
+@Check('commission_minor + vendor_net_minor = unit_price_minor * quantity')
 export class OrderItem {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -27,4 +28,14 @@ export class OrderItem {
 
   @Column({ length: 20, default: 'PENDING' })
   status: string;
+
+    // Empty on orders placed before commission existed
+  @Column({ name: 'commission_rule_id', type: 'uuid', nullable: true })
+  commissionRuleId: string | null;
+
+  @Column({ name: 'commission_minor', type: 'integer', nullable: true })
+  commissionMinor: number | null;
+
+  @Column({ name: 'vendor_net_minor', type: 'integer', nullable: true })
+  vendorNetMinor: number | null;
 }

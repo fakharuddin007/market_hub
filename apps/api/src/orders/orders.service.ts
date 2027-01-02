@@ -1,10 +1,11 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { DataSource, In } from 'typeorm';
+import { calculateCommission } from '../commission/calculate-commission';
+import { CommissionRule } from '../commission/commission-rule.entity';
 import { Listing, ListingStatus } from '../listings/listing.entity';
 import { CreateOrderDto } from './dtos/create-order.dto';
 import { Order } from './order.entity';
-
 const MAX_TOTAL = 2_000_000_000;
 
 @Injectable()
@@ -36,6 +37,14 @@ export class OrdersService {
             .execute();
           if (!result.affected) throw new ConflictException('Insufficient stock');
         }
+                // The newest rule applies to this order
+        const [rule] = await manager.find(CommissionRule, {
+          order: { version: 'DESC' },
+          take: 1,
+        });
+        if (!rule) {
+          throw new Error('No commission rule is configured');
+        }
         const items = dto.items.map((line) => {
           const listing = listings.find((l) => l.id === line.listingId);
           if (!listing) throw new BadRequestException('A product is not available');
@@ -45,6 +54,8 @@ export class OrdersService {
             title: listing.title,
             unitPriceMinor: listing.priceMinor, // price from OUR database
             quantity: line.quantity,
+                        commissionRuleId: rule.id,
+            ...calculateCommission(listing.priceMinor * line.quantity, rule.rateBps),
           };
         });
 

@@ -28,16 +28,25 @@ export class FulfilmentService {
   }
 
   // Only this vendor's lines
-  async listForVendor(userId: string) {
-    const vendor = await this.vendorFor(userId);
-    const items = await this.dataSource.getRepository(OrderItem).find({
-      where: { vendorId: vendor.id },
-      relations: { order: true },
-      order: { order: { createdAt: 'DESC' }, id: 'ASC' },
-      take: 50,
-    });
-    return items.map((i) => ({ itemId: i.id, orderId: i.order.id, title: i.title, quantity: i.quantity, status: i.status }));
-  }
+ async listForVendor(userId: string) {
+  const vendor = await this.vendorFor(userId);
+  const items = await this.dataSource.getRepository(OrderItem).find({
+    where: { vendorId: vendor.id },
+    relations: { order: true },
+    order: { order: { createdAt: 'DESC' }, id: 'ASC' },
+    take: 50,
+  });
+  return items.map((i) => ({
+    itemId: i.id,
+    orderId: i.order.id,
+    title: i.title,
+    quantity: i.quantity,
+    status: i.status,
+    saleMinor: i.unitPriceMinor * i.quantity,
+    commissionMinor: i.commissionMinor,
+    vendorNetMinor: i.vendorNetMinor,
+  }));
+}
 
   async updateItem(userId: string, itemId: string, status: string) {
     const vendor = await this.vendorFor(userId);
