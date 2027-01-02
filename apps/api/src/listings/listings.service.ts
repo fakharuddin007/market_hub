@@ -68,4 +68,13 @@ if (listing.status === ListingStatus.PUBLISHED) {
     if (dto.priceMinor !== undefined) listing.priceMinor = dto.priceMinor;
     return listings.save(listing);
   }
+    // Changing stock doesn't change the product, so no new review is needed
+  async setStock(userId: string, listingId: string, stockQty: number) {
+    const vendor = await this.vendorFor(userId);
+    const result = await this.dataSource
+      .getRepository(Listing)
+      .update({ id: listingId, vendor: { id: vendor.id } }, { stockQty });
+    if (!result.affected) throw new NotFoundException('Listing not found');
+    return { id: listingId, stockQty };
+  }
 }

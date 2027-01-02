@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { DataSource, In, QueryFailedError } from 'typeorm';
+import { DataSource, In } from 'typeorm';
 import { Listing, ListingStatus } from '../listings/listing.entity';
 import { CreateOrderDto } from './dtos/create-order.dto';
 import { Order } from './order.entity';
@@ -23,7 +23,19 @@ export class OrdersService {
           where: { id: In(dto.items.map((l) => l.listingId)), status: ListingStatus.PUBLISHED },
           relations: { vendor: true },
         });
-
+        // Check AND reduce in one step. The row is locked, so a second buyer waits.
+        // Sorting stops two orders from waiting on each other forever.
+        const lines = [...dto.items].sort((a, b) => a.listingId.localeCompare(b.listingId));
+        for (const line of lines) {
+          const result = await manager
+            .createQueryBuilder()
+            .update(Listing)
+            .set({ stockQty: () => 'stock_qty - :quantity' })
+            .where('id = :id AND status = :status AND stock_qty >= :quantity')
+            .setParameters({ id: line.listingId, status: ListingStatus.PUBLISHED, quantity: line.quantity })
+            .execute();
+          if (!result.affected) throw new ConflictException('Insufficient stock');
+        }
         const items = dto.items.map((line) => {
           const listing = listings.find((l) => l.id === line.listingId);
           if (!listing) throw new BadRequestException('A product is not available');
@@ -45,11 +57,9 @@ export class OrdersService {
         return this.view(order);
       });
     } catch (error) {
-      // Two clicks at the same instant: the database lets only one in
-      if (error instanceof QueryFailedError && (error.driverError as { code?: string }).code === '23505') {
-        const winner = await this.findByKey(customerId, key, requestHash);
-        if (winner) return winner;
-      }
+      // A double click can lose the race: return the order that won
+      const winner = await this.findByKey(customerId, key, requestHash);
+      if (winner) return winner;
       throw error;
     }
   }

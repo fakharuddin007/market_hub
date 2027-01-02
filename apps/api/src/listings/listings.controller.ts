@@ -3,8 +3,8 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { CreateListingDto, UpdateListingDto } from './dto/listing.dto';
+import { SetStockDto } from './dto/stock.dto';
 import { ListingsService } from './listings.service';
-
 type AuthRequest = { user: { sub: string } };
 
 @Controller('listings')
@@ -31,5 +31,9 @@ export class ListingsController {
   @Patch(':id')
   update(@Req() request: AuthRequest, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateListingDto) {
     return this.listings.update(request.user.sub, id, dto);
+  }
+    @Patch(':id/stock')
+  setStock(@Req() request: AuthRequest, @Param('id', ParseUUIDPipe) id: string, @Body() dto: SetStockDto) {
+    return this.listings.setStock(request.user.sub, id, dto.stockQty);
   }
 }

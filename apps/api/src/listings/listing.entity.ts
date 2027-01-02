@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Check, Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { Vendor } from '../vendors/vendor.entity';
 import { Category } from './category.entity';
 import { ListingImage } from './listing-image.entity';
@@ -11,6 +11,7 @@ export enum ListingStatus {
 }
 
 @Entity('listings')
+@Check('stock_qty >= 0') // the database itself refuses negative stock
 export class Listing {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -44,4 +45,6 @@ export class Listing {
 
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt: Date;
+    @Column({ name: 'stock_qty', type: 'integer', default: 0 })
+  stockQty: number;
 }
